@@ -1,59 +1,50 @@
 import 'package:flutter/material.dart';
 
-class GoogleSignInButton extends StatelessWidget {
-  final VoidCallback? onPressed;
+class LoadingOverlay extends StatelessWidget {
+  final Widget child;
   final bool isLoading;
+  final String? message;
 
-  const GoogleSignInButton({
+  const LoadingOverlay({
     super.key,
-    this.onPressed,
-    this.isLoading = false,
+    required this.child,
+    required this.isLoading,
+    this.message,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: OutlinedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white,
-          side: BorderSide(color: Colors.grey.shade300),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        child: isLoading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
+    return Stack(
+      children: [
+        child,
+        if (isLoading)
+          Container(
+            color: Colors.black.withValues(alpha: 0.4), // FIX di sini
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
                 ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    'assets/icons/google_logo.png',
-                    height: 22,
-                    errorBuilder: (context, error, stackTrace) {
-                      return const Icon(Icons.error, size: 22);
-                    },
-                  ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'Lanjutkan dengan Google',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black87,
-                    ),
-                  ),
-                ],
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(),
+                    if (message != null && message!.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        message!,
+                        style: const TextStyle(fontSize: 14),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ],
+                ),
               ),
-      ),
+            ),
+          ),
+      ],
     );
   }
 }
