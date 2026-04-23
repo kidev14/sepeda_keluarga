@@ -31,8 +31,12 @@ class ProductProvider extends ChangeNotifier {
       // 4. Set status loaded → UI tampilkan grid produk
       _status = ProductStatus.loaded;
     } on DioException catch (e) {
-      // 5. Jika error → set status error → UI tampilkan pesan
-      _error = e.response?.data['message'] ?? 'Gagal memuat produk';
+      // 5. Jika error dari API (Network / Backend)
+      _error = e.response?.data['message'] ?? 'Gagal memuat produk dari server';
+      _status = ProductStatus.error;
+    } catch (e) {
+      // 6. Tangkap error lainnya (misal: JSON parsing error, TypeError)
+      _error = 'Terjadi kesalahan internal: $e';
       _status = ProductStatus.error;
     }
 
