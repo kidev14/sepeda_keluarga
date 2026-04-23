@@ -16,11 +16,14 @@ class ProductModel extends Equatable {
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
+    // Backend Golang sering mengirim 'ID' huruf besar jika tag json tidak ada
+    final dynamic rawId = json['id'] ?? json['ID'] ?? 0;
+    
     return ProductModel(
-      id: (json['id'] as num).toInt(),
+      id: (rawId is num) ? rawId.toInt() : int.tryParse(rawId.toString()) ?? 0,
       name: json['name']?.toString() ?? '',
-      price: (json['price'] as num).toDouble(),
-      imageUrl: json['image_url']?.toString() ?? '',
+      price: (json['price'] as num?)?.toDouble() ?? 0.0,
+      imageUrl: json['image_url']?.toString() ?? json['imageUrl']?.toString() ?? '',
       category: json['category']?.toString() ?? '',
     );
   }
