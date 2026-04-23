@@ -1,15 +1,15 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/routes/app_router.dart';
 import '../providers/auth_provider.dart';
-import '../widgets/custom_button.dart';
 import '../widgets/auth_header.dart';
+import '../widgets/custom_button.dart';
 
 class VerifyEmailPage extends StatefulWidget {
   const VerifyEmailPage({super.key});
-
   @override
   State<VerifyEmailPage> createState() => _VerifyEmailPageState();
 }
@@ -31,38 +31,43 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     super.dispose();
   }
 
+  // Polling: cek setiap 5 detik apakah email sudah diverifikasi
   void _startPolling() {
     _timer = Timer.periodic(const Duration(seconds: 5), (_) async {
       if (!mounted) return;
-
       final auth = context.read<AuthProvider>();
-      final success = await auth.checkEmailVerified();
-
-      if (success && mounted) {
+      final isEmailVerifiedLocally = auth.firebaseUser?.emailVerified ?? false;
+      
+      // Jika Firebase sudah verifikasi, hentikan polling agar tidak spam backend
+      if (isEmailVerifiedLocally) {
         _timer?.cancel();
+      }
+
+      final success = await auth.checkEmailVerified();
+      if (success && mounted) {
         Navigator.pushReplacementNamed(context, AppRouter.dashboard);
+      } else if (isEmailVerifiedLocally && mounted) {
+        // Email terverifikasi di Firebase, tapi backend gagal verifikasi token
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(auth.errorMessage ?? 'Gagal masuk ke sistem backend')),
+        );
       }
     });
   }
 
   Future<void> _resendEmail() async {
     if (_resendCooldown) return;
-
     await context.read<AuthProvider>().resendVerificationEmail();
 
+    // Cooldown 60 detik sebelum bisa kirim lagi
     setState(() {
       _resendCooldown = true;
       _countdown = 60;
     });
-
     Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) {
-        t.cancel();
-        return;
-      }
-
-      setState(() => _countdown--);
-
+      setState(() {
+        _countdown--;
+      });
       if (_countdown <= 0) {
         t.cancel();
         setState(() => _resendCooldown = false);
@@ -85,6 +90,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // Widget reusable: AuthHeader
               const AuthHeader(
                 icon: Icons.mark_email_unread_outlined,
                 title: 'Verifikasi Email Kamu',
@@ -94,9 +100,12 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
               ),
               const SizedBox(height: 24),
 
+              // Tampilkan email user
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(12),
@@ -105,12 +114,14 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                 child: Text(
                   user?.email ?? '-',
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-
               const SizedBox(height: 32),
 
+              // Indikator polling
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -126,9 +137,9 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 32),
 
+              // Tombol kirim ulang dengan cooldown
               CustomButton(
                 label: _resendCooldown
                     ? 'Kirim Ulang ($_countdown detik)'
@@ -136,9 +147,9 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                 variant: ButtonVariant.outlined,
                 onPressed: _resendCooldown ? null : _resendEmail,
               ),
-
               const SizedBox(height: 16),
 
+              // Tombol logout
               CustomButton(
                 label: 'Ganti Akun / Logout',
                 variant: ButtonVariant.text,
