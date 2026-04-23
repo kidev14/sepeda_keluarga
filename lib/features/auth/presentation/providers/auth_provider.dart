@@ -19,11 +19,7 @@ enum AuthStatus {
 
 class AuthProvider extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn(
-    clientId: kIsWeb
-        ? '1029957735829-ineogf2s1o68brlvsahp4rcc1jqqsq0i.apps.googleusercontent.com'
-        : null,
-  );
+  final GoogleSignIn _googleSignIn = GoogleSignIn();
   String? _tempEmail;
   String? _tempPassword;
 
