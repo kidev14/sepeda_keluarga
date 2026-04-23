@@ -33,6 +33,7 @@ dependencies:
   firebase_core: ^4.6.0           # Inisialisasi Firebase
   firebase_auth: ^6.3.0           # Firebase Authentication
   google_sign_in: ^6.2.2          # Login dengan Google
+  google_fonts: ^6.2.1
   provider: ^6.1.5                # State Management
   dio: ^5.9.2                     # HTTP Client + Interceptor
   flutter_secure_storage: ^10.0.0 # Simpan token terenkripsi
